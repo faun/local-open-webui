@@ -1,4 +1,4 @@
-.PHONY: all clean certs check-mkcert create-cert-dir start stop rm logs restart update status watchtower ensure-env
+.PHONY: all clean certs check-mkcert create-cert-dir start init stop rm logs restart update status watchtower ensure-env
 
 # Default target shows usage
 all:
@@ -41,6 +41,9 @@ ensure-env:
 		touch .env; \
 	fi
 
+start-colima:
+  @timeout --foreground --verbose --kill-after=30s 20s colima start 2>/dev/null
+
 # Docker service management commands
 start: ensure-env
 	@if docker-compose ps | grep open-webui | grep -q "Up"; then \
@@ -51,7 +54,7 @@ start: ensure-env
 		which open > /dev/null && open https://${WEBUI_URL:?} || echo "Services started at https://${WEBUI_URL}"; \
 	fi
 
-up: start logs
+up: start start logs
 
 stop:
 	docker-compose down
