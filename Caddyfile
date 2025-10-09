@@ -19,6 +19,11 @@
         level INFO
     }
 
+    # Allow unlimited request body size
+    request_body {
+        max_size 0
+    }
+
     # Handle errors
     handle_errors {
         respond "{err.status_code} {err.message}"
@@ -30,6 +35,8 @@
         header_up X-Real-IP {remote}
         header_up X-Forwarded-For {remote}
         header_up X-Forwarded-Proto {scheme}
+        header_up Upgrade {http.request.header.Upgrade}
+        header_up Connection "upgrade"
 
         # Health checks
         health_uri /health
@@ -39,6 +46,9 @@
 
         # Timeouts
         transport http {
+            dial_timeout 10m
+            response_header_timeout 10m
+            expect_continue_timeout 10m
             keepalive 30s
             keepalive_idle_conns 10
         }
