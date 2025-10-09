@@ -45,7 +45,7 @@ start-colima:
   @timeout --foreground --verbose --kill-after=30s 20s colima start 2>/dev/null
 
 # Docker service management commands
-start: ensure-env
+start: start-colima ensure-env
 	@if docker-compose ps | grep open-webui | grep -q "Up"; then \
 		echo "Open WebUI is already running."; \
 	else \
@@ -54,7 +54,7 @@ start: ensure-env
 		which open > /dev/null && open https://${WEBUI_URL:?} || echo "Services started at https://${WEBUI_URL}"; \
 	fi
 
-up: start start logs
+up: start logs
 
 stop:
 	docker-compose down
